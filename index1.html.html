@@ -1,0 +1,1160 @@
+إليك كود الموقع التعليمي المتكامل لمادة التاريخ والجغرافيا للطور الثانوي في الجزائر (الأولى، الثانية، والثالثة ثانوي - بكالوريا).
+انسخ الكود بالكامل واحفظه في ملف باسم index.html، ثم افتحه بأي متصفح ويب ليعمل مباشرة بكامل خصائصه التفاعلية، بما في ذلك البحث الفوري، الفلترة حسب السنة الدراسية، الخرائط التفاعلية، والاختبارات ذات التصحيح التلقائي.
+html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>منصة التاريخ والجغرافيا التعليمية | الطور الثانوي - الجزائر</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f4c5c;
+      --primary-dark: #09323d;
+      --secondary: #e36414;
+      --accent: #2a9d8f;
+      --bg: #f4f7f9;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 10px 25px -5px rgba(15, 76, 92, 0.08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+
+    /* Header & Navigation */
+    header {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .nav-container {
+      max-width: 1280px;
+      margin: auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+      flex-shrink: 0;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      list-style: none;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.92rem;
+      padding: 0.45rem 0.75rem;
+      border-radius: 10px;
+      transition: 0.2s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      background: #e6f4f1;
+      color: var(--primary);
+    }
+
+    .menu-toggle {
+      display: none;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.5rem 0.85rem;
+      border-radius: 10px;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, var(--accent) 100%);
+      color: #fff;
+      padding: 4.5rem 1.5rem 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-inner {
+      max-width: 1100px;
+      margin: auto;
+      text-align: center;
+      position: relative;
+      z-index: 2;
+    }
+
+    .badge-dz {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 0.35rem 1rem;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.9rem, 4.2vw, 3.1rem);
+      font-weight: 800;
+      margin-bottom: 1rem;
+      line-height: 1.3;
+    }
+
+    .hero p {
+      max-width: 740px;
+      margin: 0 auto 2rem;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 1.08rem;
+    }
+
+    /* Global Search Bar */
+    .search-box {
+      max-width: 720px;
+      margin: 0 auto 2rem;
+      background: #fff;
+      border-radius: 16px;
+      padding: 0.5rem;
+      display: flex;
+      align-items: center;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.2);
+    }
+
+    .search-box input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 0.75rem 1rem;
+      font-family: inherit;
+      font-size: 1rem;
+      color: var(--text);
+    }
+
+    .search-box button {
+      background: var(--secondary);
+      color: #fff;
+      border: none;
+      padding: 0.75rem 1.4rem;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .search-box button:hover {
+      background: #c8530c;
+    }
+
+    .search-results-panel {
+      max-width: 850px;
+      margin: 1rem auto 0;
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      text-align: right;
+      display: none;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 1rem;
+      max-width: 820px;
+      margin: 2.5rem auto 0;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      padding: 1rem;
+    }
+
+    .stat-card strong {
+      display: block;
+      font-size: 1.5rem;
+      color: #ffd166;
+    }
+
+    /* Main Layout & Sections */
+    main {
+      max-width: 1280px;
+      margin: auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    section {
+      margin-top: 4rem;
+      scroll-margin-top: 90px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+      border-right: 5px solid var(--secondary);
+      padding-right: 1rem;
+    }
+
+    .section-header h2 {
+      font-size: 1.75rem;
+      color: var(--primary-dark);
+    }
+
+    .section-header p {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    /* Tabs / Filter Buttons */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.55rem 1.15rem;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active,
+    .tab-btn:hover {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.35rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 30px -10px rgba(15, 76, 92, 0.14);
+    }
+
+    .tag {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.2rem 0.7rem;
+      border-radius: 8px;
+      margin-bottom: 0.75rem;
+    }
+
+    .tag.geo {
+      background: #dcfce7;
+      color: #15803d;
+    }
+
+    .tag.bac {
+      background: #ffedd5;
+      color: #c2410c;
+    }
+
+    .card h3 {
+      font-size: 1.15rem;
+      margin-bottom: 0.6rem;
+      color: var(--primary-dark);
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.65rem 1.1rem;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+      align-self: flex-start;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    /* Interactive Map Box */
+    .map-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-top: 2rem;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .map-svg-container {
+      background: #e0f2fe;
+      border-radius: 14px;
+      padding: 1rem;
+      border: 1px solid #bae6fd;
+    }
+
+    .map-hotspot {
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .map-hotspot:hover circle {
+      r: 13;
+      fill: var(--secondary);
+    }
+
+    .map-info-panel {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.35rem;
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      padding-right: 2rem;
+      border-right: 3px solid var(--primary);
+      display: grid;
+      gap: 1.2rem;
+    }
+
+    .timeline-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.15rem 1.4rem;
+      position: relative;
+      box-shadow: var(--shadow);
+    }
+
+    .timeline-item::before {
+      content: "";
+      position: absolute;
+      right: -2.55rem;
+      top: 1.35rem;
+      width: 16px;
+      height: 16px;
+      background: var(--secondary);
+      border: 3px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .timeline-date {
+      font-weight: 800;
+      color: var(--secondary);
+      font-size: 1rem;
+      margin-bottom: 0.25rem;
+    }
+
+    /* Glossary Accordion / Grid */
+    .glossary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 1rem;
+    }
+
+    .term-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.2rem;
+      border-top: 4px solid var(--accent);
+يُرجى استخدام الرمز البرمجي بحذر.
+}
+.term-card h4 {
+color: var(--primary-dark);
+margin-bottom: 0.4rem;
+font-size: 1.05rem;
+}
+/* Figures (Personalities) */
+.figure-card {
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: var(--radius);
+overflow: hidden;
+box-shadow: var(--shadow);
+}
+.figure-avatar {
+height: 135px;
+background: linear-gradient(135deg, var(--primary), #1d6f85);
+display: flex;
+align-items: center;
+justify-content: center;
+color: #fff;
+font-size: 2.6rem;
+font-weight: 800;
+position: relative;
+}
+.figure-role {
+position: absolute;
+bottom: 10px;
+left: 12px;
+background: rgba(0,0,0,0.35);
+padding: 0.15rem 0.65rem;
+border-radius: 8px;
+font-size: 0.78rem;
+font-weight: 600;
+}
+.figure-body {
+padding: 1.25rem;
+}
+/* Quiz Box */
+.quiz-container {
+background: var(--surface);
+border: 1px solid var(--border);
+border-radius: var(--radius);
+padding: 1.75rem;
+box-shadow: var(--shadow);
+}
+.quiz-question {
+margin-bottom: 1.5rem;
+padding-bottom: 1.25rem;
+border-bottom: 1px solid var(--border);
+}
+.quiz-options {
+display: grid;
+gap: 0.6rem;
+margin-top: 0.75rem;
+}
+.quiz-option {
+display: flex;
+align-items: center;
+gap: 0.65rem;
+background: #f8fafc;
+border: 1px solid var(--border);
+padding: 0.7rem 1rem;
+border-radius: 10px;
+cursor: pointer;
+}
+.quiz-option:hover {
+background: #eef6f8;
+}
+.quiz-feedback {
+margin-top: 0.65rem;
+font-weight: 700;
+font-size: 0.92rem;
+display: none;
+}
+/* Methodology & Bac */
+.methodology-box {
+background: #fffbeb;
+border: 1px solid #fde68a;
+border-radius: var(--radius);
+padding: 1.5rem;
+margin-bottom: 1.75rem;
+}
+.methodology-box h3 {
+color: #92400e;
+margin-bottom: 0.6rem;
+}
+/* Modal */
+.modal-backdrop {
+position: fixed;
+inset: 0;
+background: rgba(15, 23, 42, 0.65);
+display: none;
+align-items: center;
+justify-content: center;
+padding: 1rem;
+z-index: 2000;
+}
+.modal-content {
+background: var(--surface);
+max-width: 760px;
+width: 100%;
+max-height: 85vh;
+overflow-y: auto;
+border-radius: var(--radius);
+padding: 2rem;
+position: relative;
+box-shadow: 0 25px 50px rgba(0,0,0,0.25);
+}
+.modal-close {
+position: sticky;
+top: 0;
+float: left;
+background: #fee2e2;
+color: #b91c1c;
+border: none;
+width: 36px;
+height: 36px;
+border-radius: 10px;
+font-weight: 800;
+cursor: pointer;
+}
+.modal-body h4 {
+color: var(--primary);
+margin: 1rem 0 0.4rem;
+}
+.modal-body ul {
+padding-right: 1.3rem;
+margin-bottom: 0.75rem;
+}
+/* Footer */
+footer {
+background: var(--primary-dark);
+color: rgba(255, 255, 255, 0.85);
+padding: 2.5rem 1.5rem;
+text-align: center;
+margin-top: 4rem;
+}
+@media (max-width: 860px) {
+.nav-links {
+display: none;
+width: 100%;
+flex-direction: column;
+align-items: stretch;
+padding-top: 0.75rem;
+}
+.nav-links.open {
+display: flex;
+}
+.nav-container {
+flex-wrap: wrap;
+}
+.menu-toggle {
+display: block;
+}
+.map-wrapper {
+grid-template-columns: 1fr;
+}
+}
+
+
+🌍
+منصة التاريخ والجغرافيا
+
+☰
+• الرئيسية
+• التاريخ
+• الجغرافيا
+• التواريخ
+• المصطلحات
+• الشخصيات
+• الاختبارات
+• البكالوريا
+🇩🇿 وفق المنهاج الدراسي الجزائري الرسمي للطور الثانوي (1AS - 2AS - 3AS)
+منصة التاريخ والجغرافيا التعليمية
+مرجعك التفاعلي الشامل لفهم دروس التاريخ والجغرافيا، حفظ التواريخ والمصطلحات والشخصيات، والتدرب على منهجية الإجابة في شهادة البكالوريا.
+بحث
+
+3 مستويات
+الأولى، الثانية، والثالثة ثانوي
+
+
+خرائط تفاعلية
+توقيع المعالم والأقطاب الاقتصادية
+
+
+بنك مصطلحات
+تعريفات دقيقة ومبسطة للحفظ
+
+
+بكالوريا
+مواضيع محلولة ومنهجية الإجابة
+
+
+📜 قسم التاريخ
+دروس وملخصات منظمة حسب المستويات التعليمية الثلاثة في الطور الثانوي
+جميع السنوات
+السنة الأولى ثانوي
+السنة الثانية ثانوي
+السنة الثالثة ثانوي (بكالوريا)
+🗺️ قسم الجغرافيا والخرائط التفاعلية
+دروس الجغرافيا للطور الثانوي مع خريطة تفاعلية لتحديد القوى الاقتصادية والموارد الاستراتيجية
+جميع السنوات
+الأولى ثانوي
+الثانية ثانوي
+الثالثة ثانوي (بكالوريا)
+📍 خريطة تفاعلية: الأقطاب الاقتصادية والأسواق العالمية (انقر على الدوائر)
+بطاقة جغرافية
+الجزائر ومنظمة الأوبك (OPEC)
+تحتل الجزائر موقعًا استراتيجيًا في حوض البحر الأبيض المتوسط وإفريقيا، وتُعد عضوًا فاعلًا في منظمة الدول المصدرة للنفط (أوبك) منذ 1969، وممونًا رئيسيًا لأوروبا بالغاز الطبيعي.
+💡 اضغط على أي نقطة ملونة في الخريطة لاستعراض أهميتها الجغرافية والاقتصادية في المنهاج.
+⏳ قسم التواريخ المعلمية
+أهم المحطات التاريخية مرتبة زمنيًا وفق البرنامج الدراسي
+جميع التواريخ
+الحرب الباردة والعالم
+الثورة الجزائرية وتاريخ الجزائر
+📖 قسم المصطلحات والمفاهيم
+شروحات دقيقة ومختصرة لأهم المصطلحات التاريخية والجغرافية
+الكل
+مصطلحات تاريخية
+مصطلحات جغرافية
+🎖️ قسم الشخصيات التاريخية
+بطاقات تعريفية مركزة (الجنسية، المنصب، وأهم الإنجازات) حسب منهجية البكالوريا
+جميع الشخصيات
+شخصيات جزائرية
+شخصيات دولية
+✍️ قسم الاختبارات التفاعلية
+اختبر معلوماتك في التاريخ والجغرافيا مع التصحيح الفوري والشرح
+🎓 قسم البكالوريا والمنهجية
+منهجية الإجابة النموذجية في البكالوريا مع مواضيع مقترحة وسابقة بالحلول
+📌 منهجية الإجابة في امتحان البكالوريا (تاريخ وجغرافيا)
+• التعريف بالشخصيات: يُشترط ذكر 3 عناصر أساسية: (الجنسية + الصفة أو المنصب + أهم أعماله/إنجازاته).
+• شرح المصطلحات: تحديد الإطار الزماني والمكاني للمصطلح بدقة دون حشو.
+• المقال التاريخي أو الجغرافي: مقدمة (تمهيد + إشكالية) + عرض (إجابة على شكل مطات منظمة ومفصلة) + خاتمة (استنتاج أو حوصلة).
+• التعليق على الجداول والرسومات البيانية: التقديم (طبيعة الوثيقة وموضوعها) + الملاحظة العامة + التفسير والتحليل (تباين، تطور، هيمنة) + الاستنتاج.
+✕
+
+
+منصة التاريخ والجغرافيا التعليمية — موجهة لتلاميذ التعليم الثانوي في الجزائر 🇩🇿
+جميع الدروس والمصطلحات والمنهجيات مُعدة وفق التدرجات السنوية الرسمية.
+// ==================== EDUCATIONAL DATA ====================
+const historyLessons = [
+{
+id: "h1",
+level: "1as",
+levelLabel: "الأولى ثانوي",
+title: "العالم الإسلامي: وضعه الداخلي وعلاقاته الخارجية (1453 - 1914)",
+summary: "دراسة المجال الجغرافي والسياسي للعالم الإسلامي، وتطور علاقاته مع القوى الأوروبية.",
+details: `
+السنة الأولى ثانوي - تاريخ
+العالم الإسلامي: وضعه الداخلي وعلاقاته الخارجية
+1. المجال الجغرافي للعالم الإسلامي:
+• يمتد من المحيط الأطلسي غربًا إلى المحيط الهادئ شرقًا، ومن أوروبا وآسيا الوسطى شمالًا إلى إفريقيا جنوبًا.
+• يتحكم في ممرات مائية استراتيجية: مضيق جبل طارق، البوسفور والدردنيل، باب المندب، وهرمز.
+2. الأوضاع الداخلية:
+• سيادة النظام الملكي الوراثي في الدولة العثمانية وتنوع التركيبة السكانية.
+• بداية الضعف الداخلي مع تراجع الإصلاحات وتدخل الدول الأوروبية تحت ذريعة حماية الأقليات.
+3. العلاقات الخارجية:
+• مرت بمرحلة القوة والتوسع العثماني في أوروبا (القرن 16م)، ثم مرحلة التوازن والتراجع، فمرحلة التنافس الاستعماري وتقاسم الممتلكات (المسألة الشرقية).
+}, { id: "h2", level: "1as", levelLabel: "الأولى ثانوي", title: "الجزائر في العهد العثماني: التنظيم الإداري والسيادة", summary: "كيفية ارتباط الجزائر بالدولة العثمانية ومراحل الحكم العثماني ومظاهر السيادة الجزائرية.", details:
+السنة الأولى ثانوي - تاريخ
+الجزائر في العهد العثماني (1518 - 1830)
+1. مراحل الحكم العثماني في الجزائر:
+• مرحلة البايلربايات (1518 - 1588): مرحلة التأسيس وبناء الأسطول البحري.
+• مرحلة الباشوات (1588 - 1659): تحديد مدة الحكم بـ 3 سنوات، وبداية التوتر مع الأوروبيين.
+• مرحلة الآغاوات (1659 - 1671): استيلاء قادة الجيش (الإنكشارية) على السلطة.
+• مرحلة الدايات (1671 - 1830): الاستقلال الفعلي في تسيير الشؤون الداخلية والخارجية.
+2. مظاهر السيادة:
+• امتلاك أسطول بحري قوي فرض الهيبة في البحر المتوسط، سك العملة، وإبرام المعاهدات الدولية باسم الجزائر.
+}, { id: "h3", level: "2as", levelLabel: "الثانية ثانوي", title: "الحركة الاستعمارية الأوروبية: أسبابها وأهدافها", summary: "دوافع التوسع الاستعماري الأوروبي في إفريقيا وآسيا خلال القرن 19م وأساليب التغلغل.", details:
+السنة الثانية ثانوي - تاريخ
+الحركة الاستعمارية الأوروبية في القرن 19م
+1. أسباب ودوافع الاستعمار:
+• اقتصادية: البحث عن المواد الأولية والأسواق لتصريف فائض الإنتاج بعد الثورة الصناعية.
+• بشرية واجتماعية: التخلص من الفائض السكاني والبطالة في أوروبا.
+• استراتيجية وحضارية: السيطرة على الطرق التجارية ونشر الثقافة الغربية والتبشير.
+2. أساليب التغلغل الاستعماري:
+• الامتيازات الاقتصادية، القروض المالية، البعثات التبشيرية والعلمية، وصولًا إلى التدخل العسكري المباشر.
+}, { id: "h4", level: "2as", levelLabel: "الثانية ثانوي", title: "السياسة الاستعمارية الفرنسية في الجزائر والمقاومة الوطنية", summary: "مخططات الإدماج ومصادرة الأراضي وردود الفعل الشعبية والسياسية (1830 - 1954).", details:
+السنة الثانية ثانوي - تاريخ
+السياسة الاستعمارية في الجزائر والمقاومة الوطنية
+1. مظاهر السياسة الاستعمارية:
+• مصادرة الأراضي (قانون فارنييه 1873)، تشجيع الاستيطان، سياسة الفرنسة والتنصير، وقانون الأهالي التعسفي (1871).
+2. المقاومة الوطنية:
+• المقاومة الشعبية المسلحة (1830 - 1919): مقاومة الأمير عبد القادر، أحمد باي، المقراني، الشيخ بوعمامة.
+• المقاومة السياسية (الحركة الوطنية 1919 - 1954): تعددت اتجاهاتها (الاستقلالي، الإصلاحي، الإدماجي، الشيوعي) وتوجت بتأسيس اللجنة الثورية للوحدة والعمل.
+}, { id: "h5", level: "3as", levelLabel: "الثالثة ثانوي (بكالوريا)", title: "بروز الصراع وتشكل العالم (الحرب الباردة 1945 - 1989)", summary: "معايير تشكل العالم بعد الحرب العالمية الثانية، استراتيجيات المعسكرين، والأزمات الدولية.", details:
+السنة الثالثة ثانوي - بكالوريا
+بروز الصراع وتشكل العالم (1945 - 1989)
+1. معايير تشكل العالم بعد 1945:
+• تاريخيًا وسياسيًا: زوال الديكتاتوريات، تراجع الاستعمار التقليدي، وظهور الثنائية القطبية (الولايات المتحدة والاتحاد السوفياتي).
+• اقتصاديًا: بروز النظام المالي الجديد (اتفاقية بروتن وودز 1944)، وخروج الولايات المتحدة كأكبر مستفيد اقتصاديًا.
+2. استراتيجيات المعسكرين:
+• المعسكر الغربي: مبدأ ترومان، مشروع مارشال (1947)، مشروع إيزنهاور، وحلف الناتو (1949).
+• المعسكر الشرقي: مبدأ جدانوف، منظمة الكوميكون (1949)، مكتب الكومنفورم، وحلف وارسو (1955).
+}, { id: "h6", level: "3as", levelLabel: "الثالثة ثانوي (بكالوريا)", title: "الثورة التحريرية الكبرى (1954 - 1962)", summary: "ظروف تفجير الثورة، استراتيجية تنفيذها داخليًا وخارجيًا، ومخططات الاستعمار للقضاء عليها.", details:
+السنة الثالثة ثانوي - بكالوريا
+الثورة التحريرية الكبرى (1954 - 1962)
+1. استراتيجية تنفيذ الثورة:
+• داخليًا: التعبئة الشعبية، التنظيم المؤسساتي (مؤتمر الصومام 1956)، الإضرابات (إضراب 8 أيام 1957)، وهجومات الشمال القسنطيني (20 أوت 1955).
+• خارجيًا: تدويل القضية الجزائرية في المحافل الدولية (مؤتمر باندونغ 1955، هيئة الأمم المتحدة)، وتأسيس الحكومة المؤقتة (19 سبتمبر 1958).
+2. رد فعل الاستعمار الفرنسي:
+• مخططات عسكرية (المحتشدات، خطي شال وموريس)، ومخططات إغرائية (مشروع قسنطينة 1958، سلم الشجعان).
+`
+}
+];
+const geoLessons = [
+{
+id: "g1",
+level: "1as",
+levelLabel: "الأولى ثانوي",
+title: "أدوات الجغرافيا: الخريطة والأشكال البيانية",
+summary: "أساسيات قراءة الخريطة، مقياس الرسم، وطرق تمثيل المعطيات الإحصائية.",
+details: `
+السنة الأولى ثانوي - جغرافيا
+أدوات الجغرافيا الأساسية
+• أساسيات الخريطة: العنوان، المفتاح، المقياس (عددي أو خطي)، الاتجاه، والإطار.
+• الأشكال البيانية: الأعمدة البيانية (للمقارنة)، المنحنى البياني (للتطور عبر الزمن)، والدائرة النسبية (لتوزيع النسب المئوية من 100%).
+}, { id: "g2", level: "2as", levelLabel: "الثانية ثانوي", title: "المجال الجغرافي للجزائر: التنوع والتباين الإقليمي", summary: "الموقع الجغرافي والاستراتيجي للجزائر، التضاريس، الأقاليم المناخية، وتوزيع السكان.", details:
+السنة الثانية ثانوي - جغرافيا
+المجال الجغرافي للجزائر
+• الأهمية الاستراتيجية: تتوسط المغرب العربي، تطل على البحر المتوسط بـ 1622 كم، وتُعد بوابة إفريقيا.
+• التباين الإقليمي: يتركز أكثر من 90% من السكان في الإقليم التلي الشمالي لتوفر السهول والمناخ المعتدل والنشاط الاقتصادي، مقابل شساعة الإقليم الصحراوي الغني بالمحروقات.
+}, { id: "g3", level: "3as", levelLabel: "الثالثة ثانوي (بكالوريا)", title: "إشكالية التقدم والتخلف في العالم", summary: "معايير التصنيف الاقتصادية والاجتماعية والثقافية، وأسباب التفاوت بين الشمال والجنوب.", details:
+السنة الثالثة ثانوي - بكالوريا
+إشكالية التقدم والتخلف
+1. معايير التصنيف:
+• اقتصادية: الناتج الداخلي الخام (PIB)، طبيعة الصناعة (تحويلية مقابل استخراجية)، ونسبة المساهمة في التجارة العالمية.
+• اجتماعية وديموغرافية: مؤشر التنمية البشرية (IDH)، أمد الحياة، نسبة التمدرس، ومستوى الرعاية الصحية.
+2. أسباب التخلف في الجنوب:
+• الحركة الاستعمارية، الفساد الإداري، التبعية الاقتصادية، والانفجار الديموغرافي غير المتحكم فيه.
+}, { id: "g4", level: "3as", levelLabel: "الثالثة ثانوي (بكالوريا)", title: "المبادلات والتنقلات في العالم (القمح، البترول، رؤوس الأموال)", summary: "العوامل المتحكمة في أسواق المواد الاستراتيجية، ودور منظمة الأوبك والشركات المتعددة الجنسيات.", details:
+السنة الثالثة ثانوي - بكالوريا
+المبادلات والتنقلات في العالم
+• سوق الطاقة (البترول والغاز): يخضع لقانون العرض والطلب، الظروف المناخية، الأزمات السياسية، ودور منظمة الأوبك والكارتل النفطي.
+• سوق الغذاء (القمح والأرز): تتحكم فيه دول الشمال (الولايات المتحدة، كندا، الاتحاد الأوروبي) ويُستعمل كسلاح أخضر للضغط على دول الجنوب.
+}, { id: "g5", level: "3as", levelLabel: "الثالثة ثانوي (بكالوريا)", title: "مصادر القوة الاقتصادية للولايات المتحدة الأمريكية", summary: "العوامل الطبيعية، البشرية، والتاريخية التي جعلت الاقتصاد الأمريكي القوة الأولى عالميًا.", details:
+السنة الثالثة ثانوي - بكالوريا
+القوة الاقتصادية للولايات المتحدة الأمريكية
+• عوامل القوة: شساعة المساحة وتنوع الأقاليم (نطاق الذرة، القمح، القطن)، وفرة الموارد الطبيعية، قوة اليد العاملة المؤهلة، والنظام الرأسمالي الحر.
+• المعيقات: المنافسة الخارجية (الصين، الاتحاد الأوروبي)، العجز في الميزان التجاري، والتلوث البيئي.
+`
+}
+];
+const mapLocations = {
+usa: {
+title: "الولايات المتحدة الأمريكية",
+desc: "أكبر قوة اقتصادية ومالية في العالم. تضم إقليم الشمال الشرقي (الميغالوبوليس) الذي يمثل مركز القرار المالي والسياسي، وتهيمن على البورصات العالمية وتجارة الحبوب."
+},
+eu: {
+title: "الاتحاد الأوروبي",
+desc: "أنجح تكتل اقتصادي إقليمي في العالم (27 دولة)، يرتكز على السوق الموحدة والعملة الموحدة (اليورو)، ويُعد الشريك التجاري الأول للجزائر."
+},
+algeria: {
+title: "الجزائر ومنظمة الأوبك (OPEC)",
+desc: "عضو فاعل في منظمة الأوبك منذ 1969 ومنتدى الدول المصدرة للغاز. تقع في قلب العالم وتلعب دورًا محوريًا في الأمن الطاقوي الإقليمي."
+},
+eastasia: {
+title: "منطقة شرق وجنوب شرق آسيا",
+desc: "قطب اقتصادي عالمي صاعد يضم اليابان، الصين، التنينات الأربعة (كوريا الجنوبية، تايوان، سنغافورة، هونغ كونغ)، والنمور الآسيوية. تعتمد على الصناعات التكنولوجية والتصدير."
+}
+};
+const timelineData = [
+{ date: "24 أكتوبر 1945", event: "تأسيس هيئة الأمم المتحدة للحفاظ على السلم والأمن الدوليين.", cat: "coldwar" },
+{ date: "12 مارس 1947", event: "إعلان مبدأ ترومان لتقديم مساعدات مالية وعسكرية لليونان وتركيا.", cat: "coldwar" },
+{ date: "05 جوان 1947", event: "الإعلان عن مشروع مارشال لإعادة إعمار أوروبا.", cat: "coldwar" },
+{ date: "04 أفريل 1949", event: "تأسيس حلف شمال الأطلسي (الناتو - NATO).", cat: "coldwar" },
+{ date: "01 نوفمبر 1954", event: "اندلاع الثورة التحريرية الجزائرية المباركة.", cat: "algeria" },
+{ date: "18 - 24 أفريل 1955", event: "انعقاد مؤتمر باندونغ (التضامن الأفروآسيوي) وظهور حركة عدم الانحياز لاحقًا.", cat: "coldwar" },
+{ date: "14 ماي 1955", event: "تأسيس حلف وارسو التابع للمعسكر الشرقي.", cat: "coldwar" },
+{ date: "20 أوت 1955", event: "هجومات الشمال القسنطيني بقيادة زيغود يوسف لفك الحصار عن الأوراس.", cat: "algeria" },
+{ date: "20 أوت 1956", event: "انعقاد مؤتمر الصومام لتنظيم الثورة مؤسساتيًا وعسكريًا.", cat: "algeria" },
+{ date: "19 سبتمبر 1958", event: "تأسيس الحكومة المؤقتة للجمهورية الجزائرية (GPRA) برئاسة فرحات عباس.", cat: "algeria" },
+{ date: "11 ديسمبر 1960", event: "المظاهرات الشعبية العارمة في الجزائر التي أكدت التفاف الشعب حول جبهة التحرير.", cat: "algeria" },
+{ date: "01 - 06 سبتمبر 1961", event: "تأسيس حركة عدم الانحياز في مؤتمر بلغراد.", cat: "coldwar" },
+{ date: "18 مارس 1962", event: "توقيع اتفاقيات إيفيان الثانية وإقرار وقف إطلاق النار.", cat: "algeria" },
+{ date: "05 جويلية 1962", event: "الإعلان الرسمي عن استقلال الجزائر واسترجاع السيادة الوطنية.", cat: "algeria" },
+{ date: "09 نوفمبر 1989", event: "سقوط جدار برلين وبداية نهاية الحرب الباردة.", cat: "coldwar" },
+{ date: "25 ديسمبر 1991", event: "تفكك الاتحاد السوفياتي ونهاية القطبية الثنائية.", cat: "coldwar" }
+];
+const glossaryData = [
+{ term: "الحرب الباردة", type: "history", def: "صراع إيديولوجي وحضاري ومصلحي بين المعسكرين الغربي الرأسمالي والشرقي الشيوعي (1945 - 1989)، استُعملت فيه كل الوسائل ما عدا المواجهة العسكرية المباشرة." },
+{ term: "سياسة الاحتواء", type: "history", def: "استراتيجية أمريكية وضعها جورج كينان تقوم على تطويق الاتحاد السوفياتي بسلسلة من الأحلاف والقواعد العسكرية لمنع انتشار الشيوعية." },
+{ term: "التعايش السلمي", type: "history", def: "سياسة دعا إليها القائد السوفياتي نيكيتا خروتشوف سنة 1956 تقوم على قبول فكرة تعدد المذاهب الإيديولوجية وحل الأزمات بالطرق السلمية." },
+{ term: "مؤتمر الصومام", type: "history", def: "لقاء قيادات الثورة التحريرية في 20 أوت 1956 بمنطقة إيفري أوزلاقن (بجاية)، خرج بميثاق الصومام الذي نظم الثورة سياسيًا وعسكريًا." },
+{ term: "التقدم والتخلف", type: "geo", def: "مصطلحان اقتصاديان واجتماعيان يعكسان التفاوت بين دول الشمال الغنية والمتطورة تكنولوجيًا، ودول الجنوب التي تعاني هشاشة اقتصادية واجتماعية." },
+{ term: "مؤشر التنمية البشرية (IDH)", type: "geo", def: "مؤشر تركيبي يصدره برنامج الأمم المتحدة الإنمائي (قيمته بين 0 و1) لقياس رفاهية الشعوب بناءً على الدخل الفردي، أمد الحياة، ونسبة التمدرس." },
+{ term: "تبييض الأموال", type: "geo", def: "عملية تحويل أموال مكتسبة بطرق غير شرعية (تجارة المخدرات، التهريب، الفساد) إلى أموال تبدو مشروعة عبر استثمارها في مشاريع قانونية." },
+{ term: "الميغالوبوليس", type: "geo", def: "تجمع حضري عملاق يضم عدة مدن كبرى متلاصقة يمتد على مئات الكيلومترات، مثل ميغالوبوليس الشمال الشرقي الأمريكي (بوسطن - واشنطن)." }
+];
+const figuresData = [
+{
+name: "مصطفى بن بولعيد",
+group: "dz",
+initials: "م.ب",
+role: "قائد الولاية الأولى (الأوراس)",
+bio: "مناضل ثوري جزائري، عضو مجموعة الـ 22 ولجنة الستة، قاد العمليات الأولى لاندلاع الثورة في الأوراس ليلة أول نوفمبر 1954 واستشهد سنة 1956."
+},
+{
+name: "العربي بن مهيدي",
+group: "dz",
+initials: "ع.م",
+role: "قائد الولاية الخامسة",
+bio: "أحد أبرز قادة الثورة التحريرية، عضو لجنة الستة، منظم إضراب الثمانية أيام ومنسق معركة الجزائر، استشهد تحت التعذيب في مارس 1957."
+},
+{
+name: "زيغود يوسف",
+group: "dz",
+initials: "ز.ي",
+role: "قائد الولاية الثانية",
+bio: "قيادي بارز في المنظمة الخاصة وجبهة التحرير، مهندس وقائد هجومات الشمال القسنطيني في 20 أوت 1955، استشهد في سبتمبر 1956."
+},
+{
+name: "فرحات عباس",
+group: "dz",
+initials: "ف.ع",
+role: "أول رئيس للحكومة المؤقتة",
+bio: "سياسي جزائري، صاغ بيان الشعب الجزائري (1943)، التحق بالثورة سنة 1956 وعُين أول رئيس للحكومة المؤقتة للجمهورية الجزائرية (1958 - 1961)."
+},
+{
+name: "هاري ترومان",
+group: "world",
+initials: "H.T",
+role: "رئيس الولايات المتحدة الأمريكية",
+bio: "رئيس أمريكي (1945 - 1953)، أمر بإلقاء القنبلتين الذريتين على اليابان، وصاحب مبدأ ترومان (1947) وسياسة الاحتواء ضد المعسكر الشيوعي."
+},
+{
+name: "ميخائيل غورباتشوف",
+group: "world",
+initials: "M.G",
+role: "آخر رئيس للاتحاد السوفياتي",
+bio: "زعيم سوفياتي (1985 - 1991)، أطلق إصلاحات البريسترويكا والغلاسنوست التي عجّلت بتفكك الاتحاد السوفياتي ونهاية الحرب الباردة."
+}
+];
+const quizQuestions = [
+{
+q: "1. متى تم تأسيس الحكومة المؤقتة للجمهورية الجزائرية (GPRA)؟",
+options: ["20 أوت 1956", "19 سبتمبر 1958", "18 مارس 1962"],
+answer: 1,
+explanation: "تأسست الحكومة المؤقتة بالقاهرة في 19 سبتمبر 1958 برئاسة فرحات عباس لتمثيل الثورة دبلوماسيًا."
+},
+{
+q: "2. ما هو الهدف الأساسي من مشروع مارشال الأمريكي (1947)؟",
+options: ["تأسيس حلف عسكري في آسيا", "إعادة إعمار أوروبا وربط اقتصادها بالولايات المتحدة", "تقديم مساعدات لدول إفريقيا"],
+answer: 1,
+explanation: "استهدف مشروع مارشال إنعاش الاقتصاد الأوروبي بعد الحرب العالمية الثانية لمنع المد الشيوعي."
+},
+{
+q: "3. أي من المؤشرات التالية يُستخدم لحساب مؤشر التنمية البشرية (IDH)؟",
+options: ["الدخل الفردي، أمد الحياة، ونسبة التمدرس", "حجم الصادرات فقط", "عدد المصانع والمساحة الجغرافية"],
+answer: 0,
+explanation: "يجمع مؤشر التنمية البشرية بين البعد الاقتصادي (الدخل) والصحي (أمد الحياة) والتعليمي (التمدرس)."
+},
+{
+q: "4. من هو القائد الذي خطط ونفذ هجومات الشمال القسنطيني في 20 أوت 1955؟",
+options: ["ديدوش مراد", "زيغود يوسف", "كريم بلقاسم"],
+answer: 1,
+explanation: "قاد زيغود يوسف هجومات الشمال القسنطيني لفك الحصار عن الأوراس وإقناع المترددين بشمولية الثورة."
+}
+];
+const bacTopics = [
+{
+title: "موضوع مقترح 01: الحرب الباردة والثورة الجزائرية (بكالوريا آداب وعلوم)",
+tag: "موضوع + تصحيح نموذجي",
+summary: "يشمل شرح مصطلحات (القطبية الثنائية، التعايش السلمي)، تواريخ، ومقال حول استراتيجية الثورة داخليًا وخارجيًا.",
+solution: `
+تصحيح نموذجي - بكالوريا
+نموذج إجابة مقترح (مادة التاريخ)
+الجزء الأول:
+• القطبية الثنائية: نظام دولي ساد بين 1945 و1989 تميز بانقسام العالم إلى كتلتين متصارعتين بزعامة الولايات المتحدة والاتحاد السوفياتي.
+• 05 جوان 1947: الإعلان عن مشروع مارشال.
+• 20 أوت 1956: انعقاد مؤتمر الصومام.
+الجزء الثاني (المقال التاريخي - استراتيجية الثورة داخليًا):
+• تنظيميًا ومؤسساتيًا: عقد مؤتمر الصومام وتقسيم التراب الوطني إلى 6 ولايات وتأسيس المجلس الوطني للثورة.
+• عسكريًا: اعتماد حرب العصابات، تنفيذ هجومات 20 أوت 1955، ونقل الثورة إلى التراب الفرنسي.
+• شعبيًا: تأطير الجماهير وتنظيم الإضرابات (إضراب 8 أيام 1957) والمظاهرات الشعبية (11 ديسمبر 1960).
+}, { title: "موضوع مقترح 02: التقدم والتخلف والقوة الاقتصادية الأمريكية (جغرافيا)", tag: "منهجية + تصحيح", summary: "يتضمن التعليق على جدول إحصائي لصادرات القمح، ومقال حول عوامل تفوق إقليم الشمال الشرقي الأمريكي.", solution:
+تصحيح نموذجي - جغرافيا
+نموذج إجابة مقترح (مادة الجغرافيا)
+منهجية التعليق على جدول إحصائي:
+• التقديم: جدول إحصائي يمثل كميات إنتاج وتصدير القمح لأهم الدول المصدرة.
+• الملاحظة: تباين واضح في الكميات مع هيمنة دول الشمال (الولايات المتحدة، كندا، فرنسا).
+• التفسير: يعود ذلك إلى شساعة المساحات الزراعية، التطور التكنولوجي، والدعم الحكومي للفلاحين.
+• الاستنتاج: تحكم دول الشمال في الغذاء العالمي يمنحها ورقة ضغط سياسية (السلاح الأخضر).
+`
+}
+];
+// ==================== RENDER FUNCTIONS ====================
+function renderHistory(filter = "all") {
+const grid = document.getElementById("historyGrid");
+const items = filter === "all" ? historyLessons : historyLessons.filter(l => l.level === filter);
+grid.innerHTML = items.map(item => `
+
+
+${item.levelLabel}
+${item.title}
+${item.summary}
+قراءة الملخص الكامل
+
+`).join("");
+}
+function renderGeography(filter = "all") {
+const grid = document.getElementById("geoGrid");
+const items = filter === "all" ? geoLessons : geoLessons.filter(l => l.level === filter);
+grid.innerHTML = items.map(item => `
+
+
+${item.levelLabel}
+${item.title}
+${item.summary}
+عرض الدرس
+
+`).join("");
+}
+function renderTimeline(cat = "all") {
+const container = document.getElementById("timelineContainer");
+const items = cat === "all" ? timelineData : timelineData.filter(t => t.cat === cat);
+container.innerHTML = items.map(t => <div class="timeline-item"> <div class="timeline-date">📅 ${t.date}</div> <div>${t.event}</div> </div>).join("");
+}
+function renderGlossary(type = "all") {
+const grid = document.getElementById("glossaryGrid");
+const items = type === "all" ? glossaryData : glossaryData.filter(g => g.type === type);
+grid.innerHTML = items.map(g => `
+
+${g.type === 'geo' ? 'جغرافيا' : 'تاريخ'}
+${g.term}
+${g.def}
+`).join("");
+}
+function renderFigures(group = "all") {
+const grid = document.getElementById("figuresGrid");
+const items = group === "all" ? figuresData : figuresData.filter(f => f.group === group);
+grid.innerHTML = items.map(f => `
+
+
+${f.initials}
+${f.role}
+
+
+${f.name}
+${f.bio}
+`).join("");
+}
+function renderQuiz() {
+const container = document.getElementById("quizContainer");
+let html = quizQuestions.map((item, qIndex) => <div class="quiz-question"> <h4>${item.q}</h4> <div class="quiz-options"> ${item.options.map((opt, oIndex) =>
+).join("")} </div> <div class="quiz-feedback" id="feedback-${qIndex}"></div> </div> ).join("");
+html += <button class="btn-primary" style="background: var(--secondary);" onclick="gradeQuiz()">تصحيح الاختبار وعرض النتيجة</button> <div id="quizTotalScore" style="margin-top: 1rem; font-weight: 800; font-size: 1.1rem; color: var(--primary-dark);"></div>;
+container.innerHTML = html;
+}
+function gradeQuiz() {
+let score = 0;
+quizQuestions.forEach((item, index) => {
+const selected = document.querySelector(input[name="q${index}"]:checked);
+const fb = document.getElementById(feedback-${index});
+fb.style.display = "block";
+if (selected && Number(selected.value) === item.answer) {
+score++;
+fb.style.color = "#15803d";
+fb.innerHTML = ✅ إجابة صحيحة! ${item.explanation};
+} else {
+fb.style.color = "#b91c1c";
+fb.innerHTML = ❌ إجابة غير صحيحة. الصواب: (${item.options[item.answer]}) — ${item.explanation};
+}
+});
+document.getElementById("quizTotalScore").textContent = نتيجتك النهائية: ${score} من ${quizQuestions.length};
+}
+function renderBac() {
+const grid = document.getElementById("bacGrid");
+grid.innerHTML = bacTopics.map((b, idx) => `
+
+
+${b.tag}
+${b.title}
+${b.summary}
+عرض الحل النموذجي
+
+`).join("");
+}
+// ==================== INTERACTIVE FEATURES ====================
+function showMapInfo(key) {
+const info = mapLocations[key];
+const panel = document.getElementById("mapInfoPanel");
+panel.innerHTML = `
+بطاقة جغرافية
+${info.title}
+${info.desc}
+`;
+}
+function openModal(category, id) {
+const modal = document.getElementById("detailModal");
+const body = document.getElementById("modalBody");
+if (category === "history") {
+const item = historyLessons.find(x => x.id === id);
+body.innerHTML = item.details;
+} else if (category === "geo") {
+const item = geoLessons.find(x => x.id === id);
+body.innerHTML = item.details;
+} else if (category === "bac") {
+body.innerHTML = bacTopics[id].solution;
+}
+modal.style.display = "flex";
+}
+document.getElementById("closeModalBtn").addEventListener("click", () => {
+document.getElementById("detailModal").style.display = "none";
+});
+document.getElementById("detailModal").addEventListener("click", (e) => {
+if (e.target.id === "detailModal") {
+e.target.style.display = "none";
+}
+});
+// Global Search
+function performSearch() {
+const query = document.getElementById("globalSearchInput").value.trim().toLowerCase();
+const panel = document.getElementById("searchResultsPanel");
+if (!query) {
+panel.style.display = "none";
+return;
+}
+const results = [];
+historyLessons.forEach(l => {
+if (l.title.toLowerCase().includes(query) || l.summary.toLowerCase().includes(query)) {
+results.push({ type: "درس تاريخ", title: l.title, desc: l.summary, link: "#history" });
+}
+});
+geoLessons.forEach(l => {
+if (l.title.toLowerCase().includes(query) || l.summary.toLowerCase().includes(query)) {
+results.push({ type: "درس جغرافيا", title: l.title, desc: l.summary, link: "#geography" });
+}
+});
+glossaryData.forEach(g => {
+if (g.term.toLowerCase().includes(query) || g.def.toLowerCase().includes(query)) {
+results.push({ type: "مصطلح", title: g.term, desc: g.def, link: "#glossary" });
+}
+});
+figuresData.forEach(f => {
+if (f.name.toLowerCase().includes(query) || f.bio.toLowerCase().includes(query)) {
+results.push({ type: "شخصية", title: f.name, desc: f.bio, link: "#figures" });
+}
+});
+timelineData.forEach(t => {
+if (t.date.toLowerCase().includes(query) || t.event.toLowerCase().includes(query)) {
+results.push({ type: "تاريخ معلمي", title: t.date, desc: t.event, link: "#timeline" });
+}
+});
+panel.style.display = "block";
+if (results.length === 0) {
+panel.innerHTML = <p style="color: var(--muted);">لم يتم العثور على نتائج مطابقة لـ "<strong>${query}</strong>". جرّب كلمات أخرى مثل: الصومام، مارشال، التنمية، ترومان.</p>;
+} else {
+panel.innerHTML = <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem;"> <strong>نتائج البحث (${results.length}):</strong> <button onclick="document.getElementById('searchResultsPanel').style.display='none'" style="border:none; background:none; color:#b91c1c; cursor:pointer; font-weight:700;">إغلاق ✕</button> </div> <div style="display:grid; gap:0.65rem;"> ${results.map(r =>
+
+${r.type}
+${r.title}
+${r.desc}
+
+).join("")} </div> ;
+}
+}
+document.getElementById("globalSearchBtn").addEventListener("click", performSearch);
+document.getElementById("globalSearchInput").addEventListener("keyup", (e) => {
+if (e.key === "Enter") performSearch();
+});
+// Setup Filter Tabs
+function setupFilterGroup(containerId, attrName, callback) {
+const container = document.getElementById(containerId);
+container.querySelectorAll(".tab-btn").forEach(btn => {
+btn.addEventListener("click", () => {
+container.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+btn.classList.add("active");
+callback(btn.getAttribute(attrName));
+});
+});
+}
+// Mobile Menu Toggle
+document.getElementById("menuToggle").addEventListener("click", () => {
+document.getElementById("navLinks").classList.toggle("open");
+});
+// Initial Render
+renderHistory();
+renderGeography();
+renderTimeline();
+renderGlossary();
+renderFigures();
+renderQuiz();
+renderBac();
+setupFilterGroup("historyFilters", "data-level", renderHistory);
+setupFilterGroup("geoFilters", "data-level", renderGeography);
+setupFilterGroup("timelineFilters", "data-cat", renderTimeline);
+setupFilterGroup("glossaryFilters", "data-type", renderGlossary);
+setupFilterGroup("figuresFilters", "data-group", renderFigures);
+
+
+
+<FollowUp>
+إذا أردت تطوير المنصة أكثر، يمكنني في الخطوة القادمة:
+* إضافة **وحدات ودروس إضافية** مفصلة لكل شعبة (علوم تجريبية، آداب وفلسفة، تسيير واقتصاد)
+* إدراج **خرائط توقيع تفاعلية خاصة بالثورة الجزائرية** (الولايات التاريخية الست، خطا شال وموريس)
+* إضافة **مؤقت تنازلي لامتحان البكالوريا** ونظام حفظ التقدم داخل المتصفح (`LocalStorage`)
+</FollowUp>
